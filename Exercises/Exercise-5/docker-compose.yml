@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:10.5
+    container_name: postgres_container
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: mydb
+    ports:
+      - '5433:5432' # Host:Container
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U admin" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  run:
+    image: exercise-5
+    container_name: python_run
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://admin:admin123@postgres:5432/mydb
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: python3 main.py
+
+  test:
+    image: exercise-5
+    container_name: python_test
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://admin:admin123@postgres:5432/mydb
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: python3 -m pytest

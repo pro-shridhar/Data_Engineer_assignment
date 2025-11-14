@@ -1,0 +1,7 @@
+*.idea*
+*.DS_Store*
+*postgres-data*
+spark-3.5.0-bin-hadoop3.tgz
+__pycache__
+.pytest_cache
+Exercises/pyspark_env/
